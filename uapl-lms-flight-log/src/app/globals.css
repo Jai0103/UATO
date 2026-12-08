@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --app-background: #f0f2f5;
+  --app-background: #f4f7fa;
   --app-surface: #ffffff;
-  --app-surface-subtle: #f7f8fa;
-  --app-foreground: #2b3d52;
-  --app-heading: #14253d;
-  --app-muted: #5d6f84;
-  --app-border: #d8dadf;
-  --app-border-strong: #bec3c9;
+  --app-surface-subtle: #eef3f7;
+  --app-foreground: #293d53;
+  --app-heading: #12243a;
+  --app-muted: #607389;
+  --app-border: #d9e2eb;
+  --app-border-strong: #c8d4df;
   --app-primary: #0866ff;
   --app-primary-hover: #075ce5;
   --app-navy: #0866ff;
@@ -21,10 +21,10 @@
   --app-indigo: #5b5fc7;
   --app-coral: #d83a52;
   --app-focus: rgba(8, 102, 255, 0.2);
-  --app-shadow: 0 1px 2px rgba(28, 30, 33, 0.08),
-    0 4px 12px rgba(28, 30, 33, 0.055);
-  --app-shadow-raised: 0 2px 4px rgba(28, 30, 33, 0.08),
-    0 12px 30px rgba(28, 30, 33, 0.11);
+  --app-shadow: 0 1px 2px rgba(18, 36, 58, 0.035),
+    0 5px 16px rgba(18, 36, 58, 0.045);
+  --app-shadow-raised: 0 4px 12px rgba(18, 36, 58, 0.08),
+    0 18px 42px rgba(18, 36, 58, 0.12);
   --background: var(--app-background);
   --foreground: var(--app-foreground);
 }
@@ -377,18 +377,15 @@ html.reduce-motion *::after {
   }
 
   .app-page-header {
-    @apply relative min-w-0 overflow-hidden rounded-lg border bg-white p-5 sm:p-6;
-    border-color: var(--app-border);
-    background: var(--app-surface) !important;
-    box-shadow: var(--app-shadow);
+    @apply relative min-w-0;
+    padding: 4px 0 8px;
+    border: 0;
+    background: transparent !important;
+    box-shadow: none;
   }
 
   .app-page-header::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 5px;
-    background: var(--app-primary);
+    display: none;
   }
 
   .app-title {
@@ -416,17 +413,21 @@ html.reduce-motion *::after {
   }
 
   .app-input {
-    @apply mt-2 h-12 w-full rounded-lg border bg-white px-3 text-base shadow-sm outline-none transition md:h-11 md:text-sm;
-    border-color: var(--app-border-strong);
+    @apply mt-2 h-12 w-full rounded-lg border px-3.5 text-base outline-none transition md:h-11 md:text-sm;
+    border-color: transparent;
+    background: #eef3f7;
+    box-shadow: inset 0 0 0 1px #e0e7ef;
     color: var(--app-heading);
   }
 
   .app-input:hover:not(:disabled):not([readonly]) {
-    border-color: #8a8d91;
+    border-color: #b9c8d7;
+    background: #f4f7fa;
   }
 
   .app-input:focus {
     border-color: var(--app-primary);
+    background: #ffffff;
     box-shadow: 0 0 0 3px var(--app-focus);
   }
 
@@ -501,8 +502,8 @@ html.reduce-motion *::after {
   .app-table-header {
     @apply border-b text-xs font-bold uppercase;
     border-color: var(--app-border);
-    background: #f5f6f7;
-    color: #606770;
+    background: #f5f8fb;
+    color: #53687f;
   }
 
   .app-table-shell tbody tr {
@@ -532,10 +533,10 @@ html.reduce-motion *::after {
   }
 
   .app-toolbar {
-    @apply flex min-w-0 flex-col gap-3 rounded-lg border bg-white p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4;
+    @apply flex min-w-0 flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4;
     border-color: var(--app-border);
-    background: var(--app-surface) !important;
-    box-shadow: 0 1px 2px rgba(17, 45, 73, 0.05);
+    background: #f8fafc !important;
+    box-shadow: none;
   }
 
   .app-empty-state {
@@ -671,9 +672,8 @@ html.reduce-motion *::after {
   }
 
   .dashboard-header {
-    border-color: #d8dadf;
-    box-shadow: 0 1px 2px rgba(28, 30, 33, 0.08),
-      0 8px 24px rgba(28, 30, 33, 0.07);
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .dashboard-header::before {
@@ -685,8 +685,8 @@ html.reduce-motion *::after {
     overflow: hidden;
     border-color: #d8dadf !important;
     background: #ffffff !important;
-    box-shadow: 0 1px 2px rgba(28, 30, 33, 0.06),
-      0 4px 12px rgba(28, 30, 33, 0.045) !important;
+    box-shadow: 0 1px 2px rgba(18, 36, 58, 0.035),
+      0 5px 16px rgba(18, 36, 58, 0.04) !important;
   }
 
   .dashboard-stat-card:hover {
@@ -699,8 +699,8 @@ html.reduce-motion *::after {
   .dashboard-panel {
     border-color: #d7e1e8 !important;
     background: #ffffff !important;
-    box-shadow: 0 1px 2px rgba(17, 45, 73, 0.04),
-      0 10px 28px rgba(17, 45, 73, 0.065) !important;
+    box-shadow: 0 1px 2px rgba(18, 36, 58, 0.03),
+      0 8px 22px rgba(18, 36, 58, 0.045) !important;
   }
 
   .dashboard-panel {
@@ -791,10 +791,99 @@ a[class*="bg-[#075f8f]"]:not(.app-nav-item-active):hover {
 
 .app-shell :is(input, select, textarea) {
   font-weight: 500;
+  border-color: #dfe7ef !important;
+  background-color: #eef3f7 !important;
+  box-shadow: inset 0 0 0 1px rgba(200, 212, 223, 0.38);
+  transition: background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.app-shell input[type="checkbox"],
+.app-shell input[type="radio"],
+.app-shell input[type="file"] {
+  background-color: initial !important;
+  box-shadow: none;
 }
 
 .app-shell :is(.text-xs, .text-sm) {
   text-rendering: geometricPrecision;
+}
+
+/* Authenticated workspace visual system: calm surfaces and scan-friendly tables. */
+.app-shell table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+}
+
+.app-shell table thead tr {
+  background: #f5f8fb;
+}
+
+.app-shell table thead th {
+  height: 46px;
+  border-bottom: 1px solid #dce5ee;
+  color: #53687f;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0 !important;
+  line-height: 1.25;
+}
+
+.app-shell table tbody td {
+  border-bottom: 1px solid #e8edf3;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+  vertical-align: middle;
+}
+
+.app-shell table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.app-shell table tbody tr {
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.app-shell table tbody tr:hover td {
+  background-color: #f7faff;
+}
+
+.app-shell table tbody tr:focus-within td {
+  background-color: #f1f6ff;
+}
+
+.dashboard-kpi-card {
+  min-height: 94px;
+}
+
+.dashboard-kpi-card .dashboard-kpi-icon {
+  box-shadow: inset 0 0 0 1px rgba(8, 102, 255, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.dashboard-kpi-card:hover .dashboard-kpi-icon {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: inset 0 0 0 1px rgba(8, 102, 255, 0.1),
+    0 7px 18px rgba(18, 36, 58, 0.08);
+}
+
+.dashboard-filter-panel {
+  border: 1px solid #d9e2eb;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 1px 2px rgba(18, 36, 58, 0.03);
+}
+
+@media (max-width: 767px) {
+  .app-page-header {
+    padding-top: 0;
+  }
+
+  .app-shell table thead th,
+  .app-shell table tbody td {
+    white-space: nowrap;
+  }
 }
 
 html.dark body,
@@ -1088,4 +1177,29 @@ html.dark [class*="border-[#e"] {
 html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: #3e4042 !important;
+}
+
+html.dark .app-shell table,
+html.dark .app-shell table thead tr {
+  background: #242526 !important;
+}
+
+html.dark .app-shell table thead tr {
+  background: #2f3031 !important;
+}
+
+html.dark .app-shell table thead th,
+html.dark .app-shell table tbody td {
+  border-color: #3e4042 !important;
+}
+
+html.dark .app-shell table tbody tr:hover td,
+html.dark .app-shell table tbody tr:focus-within td {
+  background: #2f3031 !important;
+}
+
+html.dark .dashboard-filter-panel {
+  border-color: #3e4042;
+  background: rgba(36, 37, 38, 0.86);
+  box-shadow: none;
 }
