@@ -17,6 +17,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 
 const emptyAnalytics: DashboardAnalytics = {
   totals: {
@@ -163,9 +172,9 @@ export default function AdminPage() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-3">
-        <ChartPanel eyebrow="Fleet readiness" title="Maintenance compliance" icon={ShieldCheck} href={`/ua-maintenance/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`}><MonthBarChart data={analytics.months} value={(item) => item.maintenanceCompliance} format={formatPercent} color="#059669" route="/ua-maintenance/records" emptyWhen={(item) => item.maintenancePass + item.maintenanceFail === 0} /></ChartPanel>
-        <ChartPanel eyebrow="UAPL Theory attendance" title="Required attendance completion" icon={Gauge} href={`/attendance/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} note="Learners who completed every required AM/PM period."><MonthBarChart data={analytics.months} value={(item) => item.attendanceRate} format={formatPercent} color="#7c3aed" route="/attendance/records" emptyWhen={(item) => item.theoryLearners === 0 && item.attendanceRate === 0} /></ChartPanel>
-        <ChartPanel eyebrow="Learner feedback" title="Evaluation average" icon={Activity} href={`/evaluations?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`}><MonthBarChart data={analytics.months} value={(item) => item.evaluationAverage} format={(value) => `${value.toFixed(2)} / 5`} color="#d97706" route="/evaluations" maximum={5} emptyWhen={(item) => item.evaluationResponses === 0} /></ChartPanel>
+        <ChartPanel eyebrow="Fleet readiness" title="Maintenance compliance" icon={ShieldCheck} href={`/ua-maintenance/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`}><MonthTrendChart data={analytics.months} value={(item) => item.maintenanceCompliance} format={formatPercent} color="#059669" route="/ua-maintenance/records" emptyWhen={(item) => item.maintenancePass + item.maintenanceFail === 0} /></ChartPanel>
+        <ChartPanel eyebrow="UAPL Theory attendance" title="Required attendance completion" icon={Gauge} href={`/attendance/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} note="Learners who completed every required AM/PM period."><MonthTrendChart data={analytics.months} value={(item) => item.attendanceRate} format={formatPercent} color="#7c3aed" route="/attendance/records" emptyWhen={(item) => item.theoryLearners === 0 && item.attendanceRate === 0} /></ChartPanel>
+        <ChartPanel eyebrow="Learner feedback" title="Evaluation average" icon={Activity} href={`/evaluations?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`}><MonthTrendChart data={analytics.months} value={(item) => item.evaluationAverage} format={(value) => `${value.toFixed(2)} / 5`} color="#d97706" route="/evaluations" maximum={5} emptyWhen={(item) => item.evaluationResponses === 0} /></ChartPanel>
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
@@ -180,60 +189,134 @@ function ChartPanel({ eyebrow, title, icon: Icon, href, note, children }: { eyeb
   return <article className="app-card dashboard-panel dashboard-reveal min-w-0 overflow-hidden"><header className="dashboard-panel-header flex items-start justify-between gap-3 border-b border-[#e5ebf2] pb-4"><div className="flex min-w-0 items-start gap-3"><div className="dashboard-panel-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#eef6ff] text-[#0866ff]"><Icon className="h-5 w-5" /></div><div><p className="text-[11px] font-bold uppercase text-[#075f8f]">{eyebrow}</p><h2 className="mt-1 text-lg font-bold text-[#16263c]">{title}</h2>{note ? <p className="mt-1 text-xs text-[#718096]">{note}</p> : null}</div></div><Link href={href} aria-label={`Open ${title} records`} className="dashboard-panel-link flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#075f8f] transition hover:bg-[#edf5f8]"><ChevronRight className="h-4 w-4" /></Link></header>{children}</article>;
 }
 
-function MonthBarChart({ data, value, format, color, route, maximum, emptyWhen }: { data: DashboardMonthPoint[]; value: (item: DashboardMonthPoint) => number; format: (value: number) => string; color: string; route: string; maximum?: number; emptyWhen?: (item: DashboardMonthPoint) => boolean }) {
-  const [active, setActive] = useState("");
-  const max = maximum || Math.max(1, ...data.map(value));
-  if (!data.length) return <EmptyChart />;
-  return <div className="mt-5"><div className="flex h-52 items-end gap-1.5 sm:gap-2">{data.map((item) => { const amount = value(item); const empty = emptyWhen?.(item) ?? false; const height = empty ? 3 : Math.max(5, (amount / max) * 100); return <Link key={item.key} href={monthHref(route, item.key)} onMouseEnter={() => setActive(item.key)} onMouseLeave={() => setActive("")} onFocus={() => setActive(item.key)} onBlur={() => setActive("")} className="group relative flex h-full min-w-0 flex-1 items-end rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866ff]/40" aria-label={`${item.label}: ${empty ? "No data" : format(amount)}. Open records.`}>{active === item.key ? <div className="absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#16263c] px-2.5 py-1.5 text-xs font-bold text-white shadow-lg" style={{ bottom: `calc(${height}% + 8px)` }}>{item.label}: {empty ? "No data" : format(amount)}</div> : null}<span className="w-full rounded-t-md opacity-85 transition group-hover:opacity-100 group-hover:shadow-md" style={{ height: `${height}%`, backgroundColor: empty ? "#dbe3ec" : color }} /></Link>; })}</div><div className="mt-3 flex gap-1.5 sm:gap-2">{data.map((item, index) => <span key={item.key} className="min-w-0 flex-1 truncate text-center text-[10px] font-semibold text-[#718096]">{data.length <= 6 || index % 2 === 0 ? item.label : ""}</span>)}</div></div>;
+type ChartTooltipEntry = {
+  color?: string;
+  dataKey?: string | number;
+  name?: string | number;
+  value?: number | string;
+  payload?: DashboardMonthPoint & Record<string, unknown>;
+};
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
+
+function DashboardChartTooltip({ active, payload, label, labels, formatters, onSelect }: {
+  active?: boolean;
+  payload?: ChartTooltipEntry[];
+  label?: string | number;
+  labels: Record<string, string>;
+  formatters?: Record<string, (value: number) => string>;
+  onSelect?: (key: string) => void;
+}) {
+  const selectedKey = String(payload?.[0]?.payload?.key || "");
+  useEffect(() => {
+    if (active && selectedKey) onSelect?.(selectedKey);
+  }, [active, onSelect, selectedKey]);
+
+  if (!active || !payload?.length) return null;
+  return <div className="dashboard-chart-tooltip">
+    <p className="dashboard-chart-tooltip-title">{label}</p>
+    <div className="dashboard-chart-tooltip-rows">
+      {payload.map((entry) => {
+        const key = String(entry.dataKey || entry.name || "");
+        const numericValue = Number(entry.value || 0);
+        return <div key={key} className="dashboard-chart-tooltip-row">
+          <span className="dashboard-chart-tooltip-dot" style={{ backgroundColor: entry.color }} />
+          <span>{labels[key] || entry.name || key}</span>
+          <strong>{formatters?.[key] ? formatters[key](numericValue) : numericValue}</strong>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+function MonthTrendChart({ data, value, format, color, route, maximum, emptyWhen }: { data: DashboardMonthPoint[]; value: (item: DashboardMonthPoint) => number; format: (value: number) => string; color: string; route: string; maximum?: number; emptyWhen?: (item: DashboardMonthPoint) => boolean }) {
+  const chartData = data.map((item) => ({ ...item, trendValue: emptyWhen?.(item) ? null : value(item) }));
+  const latest = [...chartData].reverse().find((item) => item.trendValue !== null) || chartData.at(-1);
+  const [activeKey, setActiveKey] = useState(latest?.key || "");
+  const reducedMotion = usePrefersReducedMotion();
+  if (!data.length || !latest) return <EmptyChart />;
+  const active = chartData.find((item) => item.key === activeKey) || latest;
+  const activeValue = active.trendValue;
+  const observedMax = Math.max(1, ...chartData.map((item) => Number(item.trendValue || 0)));
+  const chartMax = maximum || Math.ceil(observedMax * 1.12);
+  const gradientId = `trend-${route.replace(/[^a-z0-9]/gi, "")}`;
+
+  return <div className="mt-5">
+    <div className="dashboard-chart-summary">
+      <div><p className="dashboard-chart-summary-label">Selected month</p><p className="dashboard-chart-summary-month">{active.label}</p></div>
+      <div className="ml-auto text-right"><p className="dashboard-chart-summary-value">{activeValue === null ? "No data" : format(Number(activeValue))}</p><Link href={monthHref(route, active.key)} className="dashboard-chart-record-link">Open records <ChevronRight className="h-3.5 w-3.5" /></Link></div>
+    </div>
+    <div className="dashboard-trend-chart mt-4 h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+          <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor={color} stopOpacity={0.3} /><stop offset="96%" stopColor={color} stopOpacity={0.015} /></linearGradient></defs>
+          <CartesianGrid stroke="#dbe6f0" strokeDasharray="3 5" vertical={false} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11, fontWeight: 600 }} dy={10} />
+          <YAxis domain={[0, chartMax]} tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11 }} allowDecimals={false} />
+          <Tooltip cursor={{ stroke: "#b8c7d8", strokeDasharray: "4 4" }} content={<DashboardChartTooltip labels={{ trendValue: "Value" }} formatters={{ trendValue: format }} onSelect={setActiveKey} />} />
+          <Area type="monotone" dataKey="trendValue" name="Value" stroke={color} strokeWidth={3} fill={`url(#${gradientId})`} connectNulls dot={{ r: 3, fill: "#ffffff", stroke: color, strokeWidth: 2 }} activeDot={{ r: 5, fill: "#ffffff", stroke: color, strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationDuration={850} animationEasing="ease-out" />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  </div>;
 }
 
 function LearnerMonthChart({ data }: { data: DashboardMonthPoint[] }) {
   const latestWithData = [...data].reverse().find((item) => item.totalLearners || item.theoryPartialLearners);
   const [activeKey, setActiveKey] = useState(latestWithData?.key || data.at(-1)?.key || "");
-  const max = Math.max(
-    1,
-    ...data.map((item) => Math.max(item.totalLearners, item.theoryLearners, item.practicalLearners))
-  );
+  const reducedMotion = usePrefersReducedMotion();
   if (!data.length) return <EmptyChart />;
   const active = data.find((item) => item.key === activeKey) || data[data.length - 1];
-  const height = (value: number) => value ? Math.max(10, value / max * 100) : 0;
+  const max = Math.max(1, ...data.map((item) => Math.max(item.totalLearners, item.theoryLearners, item.practicalLearners)));
+  const chartMax = Math.ceil(max * 1.12);
 
   return <div className="mt-5">
     <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#60748a]"><Legend color="#16263c" label="Total unique" /><Legend color="#7c3aed" label="UAPL Theory" /><Legend color="#0891b2" label="Practical" /></div>
-    <div className="mt-4 min-h-[72px] rounded-lg border border-[#dfe7f0] bg-[#f8fafc] px-4 py-3 shadow-sm transition-all duration-200">
+    <div className="dashboard-chart-summary mt-4 min-h-[72px]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div><p className="text-[11px] font-bold uppercase text-[#718096]">Selected month</p><p className="mt-0.5 text-sm font-bold text-[#16263c]">{active.label}</p></div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-2 sm:flex sm:items-center sm:gap-6">
-          <HoverMetric label="Total unique" value={active.totalLearners} color="#16263c" />
-          <HoverMetric label="Theory complete" value={active.theoryLearners} color="#7c3aed" />
-          <HoverMetric label="Practical" value={active.practicalLearners} color="#0891b2" />
+          <HoverMetric label="Total unique" value={active.totalLearners} color="#16263c" href={monthHref("/reports", active.key)} />
+          <HoverMetric label="Theory complete" value={active.theoryLearners} color="#7c3aed" href={monthHref("/attendance/records", active.key)} />
+          <HoverMetric label="Practical" value={active.practicalLearners} color="#0891b2" href={monthHref("/records", active.key)} />
           <HoverMetric label="Theory partial" value={active.theoryPartialLearners} color="#d97706" />
         </div>
       </div>
     </div>
-    <div className="mt-5 flex h-52 items-end gap-1.5 sm:gap-2">{data.map((item) => {
-      const bars = [
-        { key: "total", value: item.totalLearners, color: "#16263c", hover: "#24364d", href: monthHref("/reports", item.key), label: "total unique learners" },
-        { key: "theory", value: item.theoryLearners, color: "#7c3aed", hover: "#6d28d9", href: monthHref("/attendance/records", item.key), label: "completed UAPL Theory learners" },
-        { key: "practical", value: item.practicalLearners, color: "#0891b2", hover: "#0e7490", href: monthHref("/records", item.key), label: "practical learners" }
-      ];
-      const selected = activeKey === item.key;
-      return <div key={item.key} onMouseEnter={() => setActiveKey(item.key)} onFocus={() => setActiveKey(item.key)} className={`relative flex h-full min-w-0 flex-1 items-end justify-center gap-[3px] rounded-md px-1 transition-all duration-200 ${selected ? "bg-[#f1f5f9] shadow-inner" : "hover:bg-[#f8fafc]"}`}>
-        {bars.map((bar) => {
-          const barHeight = height(bar.value);
-          return <Link key={bar.key} href={bar.href} aria-label={`${item.label}: ${bar.value} ${bar.label}`} className="group relative h-full min-w-0 flex-1 rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866ff]/40">
-            {bar.value ? <span className={`pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 rounded bg-white px-1.5 py-0.5 text-[10px] font-extrabold shadow-md ring-1 ring-slate-200 transition-all duration-200 ${selected ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"}`} style={{ bottom: `calc(${barHeight}% + 6px)`, color: bar.color }}>{bar.value}</span> : null}
-            <span className="absolute bottom-0 left-0 right-0 rounded-t-sm shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg" style={{ height: `${barHeight}%`, backgroundColor: selected ? bar.hover : bar.color }} />
-          </Link>;
-        })}
-      </div>;
-    })}</div>
-    <div className="mt-3 flex gap-1.5 sm:gap-2">{data.map((item, index) => <button type="button" key={item.key} onMouseEnter={() => setActiveKey(item.key)} onFocus={() => setActiveKey(item.key)} onClick={() => setActiveKey(item.key)} className={`min-w-0 flex-1 truncate rounded px-0.5 py-1 text-center text-[10px] font-semibold transition ${activeKey === item.key ? "bg-[#eaf2fb] text-[#075f8f]" : "text-[#718096] hover:bg-[#f1f5f9]"}`}>{data.length <= 6 || index % 2 === 0 ? item.label : ""}</button>)}</div>
+    <div className="dashboard-trend-chart mt-4 h-72">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+          <defs>
+            <linearGradient id="learner-total-gradient" x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor="#0866ff" stopOpacity={0.28} /><stop offset="96%" stopColor="#0866ff" stopOpacity={0.015} /></linearGradient>
+            <linearGradient id="learner-theory-gradient" x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor="#7c3aed" stopOpacity={0.16} /><stop offset="96%" stopColor="#7c3aed" stopOpacity={0} /></linearGradient>
+            <linearGradient id="learner-practical-gradient" x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor="#0891b2" stopOpacity={0.16} /><stop offset="96%" stopColor="#0891b2" stopOpacity={0} /></linearGradient>
+          </defs>
+          <CartesianGrid stroke="#dbe6f0" strokeDasharray="3 5" vertical={false} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11, fontWeight: 600 }} dy={10} />
+          <YAxis domain={[0, chartMax]} tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11 }} allowDecimals={false} />
+          <Tooltip cursor={{ stroke: "#b8c7d8", strokeDasharray: "4 4" }} content={<DashboardChartTooltip labels={{ totalLearners: "Total unique", theoryLearners: "UAPL Theory", practicalLearners: "Practical" }} onSelect={setActiveKey} />} />
+          <Area type="monotone" dataKey="totalLearners" name="Total unique" stroke="#0866ff" strokeWidth={3} fill="url(#learner-total-gradient)" dot={{ r: 3, fill: "#ffffff", stroke: "#0866ff", strokeWidth: 2 }} activeDot={{ r: 5, fill: "#ffffff", stroke: "#0866ff", strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationDuration={900} animationEasing="ease-out" />
+          <Area type="monotone" dataKey="theoryLearners" name="UAPL Theory" stroke="#7c3aed" strokeWidth={2.5} fill="url(#learner-theory-gradient)" dot={{ r: 2.5, fill: "#ffffff", stroke: "#7c3aed", strokeWidth: 2 }} activeDot={{ r: 4.5, fill: "#ffffff", stroke: "#7c3aed", strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationBegin={90} animationDuration={900} animationEasing="ease-out" />
+          <Area type="monotone" dataKey="practicalLearners" name="Practical" stroke="#0891b2" strokeWidth={2.5} fill="url(#learner-practical-gradient)" dot={{ r: 2.5, fill: "#ffffff", stroke: "#0891b2", strokeWidth: 2 }} activeDot={{ r: 4.5, fill: "#ffffff", stroke: "#0891b2", strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationBegin={180} animationDuration={900} animationEasing="ease-out" />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   </div>;
 }
 
-function HoverMetric({ label, value, color }: { label: string; value: number | string; color: string }) {
-  return <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: color }} /><div><p className="text-base font-extrabold leading-none text-[#16263c]">{value}</p><p className="mt-1 whitespace-nowrap text-[10px] font-semibold text-[#718096]">{label}</p></div></div>;
+function HoverMetric({ label, value, color, href }: { label: string; value: number | string; color: string; href?: string }) {
+  const content = <><span className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: color }} /><div><p className="text-base font-extrabold leading-none text-[#16263c]">{value}</p><p className="mt-1 whitespace-nowrap text-[10px] font-semibold text-[#718096]">{label}</p></div></>;
+  return href ? <Link href={href} className="dashboard-hover-metric flex items-center gap-2 rounded-md p-1 transition">{content}</Link> : <div className="flex items-center gap-2">{content}</div>;
 }
 
 function OutcomeMonthChart({ data, kind }: { data: DashboardMonthPoint[]; kind: "assessment" | "proficiency" }) {
@@ -255,6 +338,9 @@ function OutcomeMonthChart({ data, kind }: { data: DashboardMonthPoint[]; kind: 
   const max = Math.max(1, ...values.map((item) => item.total));
   const activityType = kind === "assessment" ? "practical_assessment" : "proficiency_check";
   const passRate = active?.total ? Math.round((active.passed / active.total) * 100) : 0;
+  const reducedMotion = usePrefersReducedMotion();
+  const chartMax = Math.ceil(max * 1.15);
+  const activeHref = active ? `${monthHref("/records", active.key)}&activityType=${activityType}` : `/records?activityType=${activityType}`;
 
   return (
     <div className="mt-5">
@@ -269,64 +355,30 @@ function OutcomeMonthChart({ data, kind }: { data: DashboardMonthPoint[]; kind: 
               <p className="text-[10px] font-bold uppercase text-[#718096]">Selected month</p>
               <p className="mt-1 text-sm font-extrabold text-[#075f8f]">{active.label}</p>
             </div>
-            <HoverMetric label="Unique learners" value={active.learners} color="#2563eb" />
-            <HoverMetric label={kind === "assessment" ? "Assessments" : "Checks"} value={active.total} color="#16263c" />
-            <HoverMetric label="Passed" value={active.passed} color="#059669" />
-            <HoverMetric label="Failed" value={active.failed} color="#e11d48" />
+            <HoverMetric label="Unique learners" value={active.learners} color="#2563eb" href={activeHref} />
+            <HoverMetric label={kind === "assessment" ? "Assessments" : "Checks"} value={active.total} color="#16263c" href={activeHref} />
+            <HoverMetric label="Passed" value={active.passed} color="#059669" href={activeHref} />
+            <HoverMetric label="Failed" value={active.failed} color="#e11d48" href={activeHref} />
             <HoverMetric label="Pass rate" value={`${passRate}%`} color="#7c3aed" />
           </div>
         ) : null}
       </div>
 
-      <div className="flex h-48 items-end gap-1.5 sm:gap-2">
-        {values.map((item) => {
-          const selected = item.key === active?.key;
-          const barHeight = item.total ? Math.max(10, (item.total / max) * 100) : 0;
-          const passedShare = item.total ? (item.passed / item.total) * 100 : 0;
-          const failedShare = item.total ? (item.failed / item.total) * 100 : 0;
-          return (
-            <Link
-              key={item.key}
-              href={`${monthHref("/records", item.key)}&activityType=${activityType}`}
-              onMouseEnter={() => setActiveKey(item.key)}
-              onFocus={() => setActiveKey(item.key)}
-              aria-label={`${item.label}: ${item.learners} unique learners, ${item.total} ${kind === "assessment" ? "assessments" : "checks"}, ${item.passed} passed, ${item.failed} failed`}
-              className={`group relative h-full min-w-0 flex-1 rounded-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0866ff]/40 ${selected ? "bg-[#f4f8fc]" : "hover:-translate-y-1 hover:bg-[#f8fafc]"}`}
-            >
-              {item.total ? (
-                <>
-                  <span
-                    className={`absolute left-1/2 z-10 -translate-x-1/2 rounded-md bg-[#16263c] px-2 py-1 text-[9px] font-extrabold text-white shadow-md transition-all duration-200 ${selected ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"}`}
-                    style={{ bottom: `calc(${barHeight}% + 8px)` }}
-                  >
-                    {item.total} {kind === "assessment" ? "assessments" : "checks"}
-                  </span>
-                  <span
-                    className="absolute bottom-0 left-[18%] right-[18%] flex flex-col-reverse overflow-hidden rounded-t-md shadow-sm transition-all duration-300 group-hover:left-[14%] group-hover:right-[14%]"
-                    style={{ height: `${barHeight}%` }}
-                  >
-                    <span className="w-full bg-[#059669] transition-colors group-hover:bg-[#047857]" style={{ height: `${passedShare}%` }} />
-                    <span className="w-full bg-[#e11d48] transition-colors group-hover:bg-[#be123c]" style={{ height: `${failedShare}%` }} />
-                  </span>
-                </>
-              ) : (
-                <span className="absolute bottom-0 left-[24%] right-[24%] h-px bg-[#dfe7ef]" />
-              )}
-            </Link>
-          );
-        })}
-      </div>
-      <div className="mt-3 flex gap-1.5 sm:gap-2">
-        {values.map((item, index) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setActiveKey(item.key)}
-            className={`min-w-0 flex-1 truncate rounded px-1 py-1 text-center text-[10px] font-semibold transition-colors ${item.key === active?.key ? "bg-[#eaf3fb] text-[#075f8f]" : "text-[#718096] hover:bg-[#f4f8fb] hover:text-[#075f8f]"}`}
-          >
-            {data.length <= 6 || index % 2 === 0 ? item.label : ""}
-          </button>
-        ))}
+      <div className="dashboard-trend-chart h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={values} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+            <defs>
+              <linearGradient id={`${kind}-passed-gradient`} x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor="#059669" stopOpacity={0.24} /><stop offset="96%" stopColor="#059669" stopOpacity={0.01} /></linearGradient>
+              <linearGradient id={`${kind}-failed-gradient`} x1="0" x2="0" y1="0" y2="1"><stop offset="4%" stopColor="#e11d48" stopOpacity={0.14} /><stop offset="96%" stopColor="#e11d48" stopOpacity={0} /></linearGradient>
+            </defs>
+            <CartesianGrid stroke="#dbe6f0" strokeDasharray="3 5" vertical={false} />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11, fontWeight: 600 }} dy={10} />
+            <YAxis domain={[0, chartMax]} tickLine={false} axisLine={false} tick={{ fill: "#718096", fontSize: 11 }} allowDecimals={false} />
+            <Tooltip cursor={{ stroke: "#b8c7d8", strokeDasharray: "4 4" }} content={<DashboardChartTooltip labels={{ passed: "Passed", failed: "Failed" }} onSelect={setActiveKey} />} />
+            <Area type="monotone" dataKey="passed" name="Passed" stroke="#059669" strokeWidth={3} fill={`url(#${kind}-passed-gradient)`} dot={{ r: 3, fill: "#ffffff", stroke: "#059669", strokeWidth: 2 }} activeDot={{ r: 5, fill: "#ffffff", stroke: "#059669", strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationDuration={850} animationEasing="ease-out" />
+            <Area type="monotone" dataKey="failed" name="Failed" stroke="#e11d48" strokeWidth={2.5} fill={`url(#${kind}-failed-gradient)`} dot={{ r: 2.5, fill: "#ffffff", stroke: "#e11d48", strokeWidth: 2 }} activeDot={{ r: 4.5, fill: "#ffffff", stroke: "#e11d48", strokeWidth: 3 }} isAnimationActive={!reducedMotion} animationBegin={120} animationDuration={850} animationEasing="ease-out" />
+          </AreaChart>
+        </ResponsiveContainer>
       </div>
     </div>
   );

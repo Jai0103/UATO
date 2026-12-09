@@ -858,6 +858,133 @@ html.reduce-motion *::after {
     transform: translateX(2px);
   }
 
+  .dashboard-chart-summary {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #dce6f0;
+    border-radius: 8px;
+    background: #f8fbfe;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(17, 45, 73, 0.045);
+    transition: border-color 180ms ease, box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .dashboard-chart-summary:hover {
+    border-color: #c7d8e8;
+    box-shadow: 0 6px 16px rgba(17, 45, 73, 0.075);
+  }
+
+  .dashboard-chart-summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #718096;
+  }
+
+  .dashboard-chart-summary-month {
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #16263c;
+  }
+
+  .dashboard-chart-summary-value {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #075f8f;
+  }
+
+  .dashboard-chart-record-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0866ff;
+    transition: color 160ms ease, transform 180ms ease;
+  }
+
+  .dashboard-chart-record-link:hover {
+    color: #0758dd;
+    transform: translateX(2px);
+  }
+
+  .dashboard-trend-chart {
+    min-width: 0;
+  }
+
+  .dashboard-trend-chart .recharts-surface {
+    overflow: visible;
+  }
+
+  .dashboard-trend-chart .recharts-cartesian-axis-tick-value {
+    font-family: inherit;
+  }
+
+  .dashboard-trend-chart .recharts-area-curve,
+  .dashboard-trend-chart .recharts-line-curve {
+    filter: drop-shadow(0 3px 4px rgba(20, 37, 61, 0.08));
+  }
+
+  .dashboard-chart-tooltip {
+    min-width: 170px;
+    border: 1px solid rgba(203, 216, 229, 0.92);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 11px 12px;
+    box-shadow: 0 15px 34px rgba(20, 37, 61, 0.17),
+      0 2px 6px rgba(20, 37, 61, 0.08);
+    backdrop-filter: blur(10px);
+    animation: app-dialog-enter 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .dashboard-chart-tooltip-title {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5ebf2;
+    font-size: 12px;
+    font-weight: 800;
+    color: #16263c;
+  }
+
+  .dashboard-chart-tooltip-rows {
+    display: grid;
+    gap: 7px;
+    padding-top: 8px;
+  }
+
+  .dashboard-chart-tooltip-row {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #60748a;
+  }
+
+  .dashboard-chart-tooltip-row strong {
+    font-size: 12px;
+    color: #16263c;
+  }
+
+  .dashboard-chart-tooltip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  }
+
+  .dashboard-hover-metric:hover {
+    background: #edf5fc;
+    transform: translateY(-1px);
+  }
+
   .dashboard-approval-panel {
     position: relative;
     overflow: hidden;
@@ -1073,6 +1200,45 @@ html.dark .dashboard-preset-button.is-active {
   background: #3a3b3c !important;
   color: #85b8ff !important;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+html.dark .dashboard-chart-summary {
+  border-color: #3e4a58;
+  background: #2b2d2f;
+  box-shadow: none;
+}
+
+html.dark .dashboard-chart-summary-month,
+html.dark .dashboard-chart-tooltip-title,
+html.dark .dashboard-chart-tooltip-row strong {
+  color: #f0f2f5;
+}
+
+html.dark .dashboard-chart-summary-label,
+html.dark .dashboard-chart-tooltip-row {
+  color: #b0b3b8;
+}
+
+html.dark .dashboard-chart-tooltip {
+  border-color: #4e4f50;
+  background: rgba(36, 37, 38, 0.97);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34);
+}
+
+html.dark .dashboard-chart-tooltip-title {
+  border-color: #3e4042;
+}
+
+html.dark .dashboard-hover-metric:hover {
+  background: #3a3b3c;
+}
+
+html.dark .dashboard-trend-chart .recharts-cartesian-grid line {
+  stroke: #3e4a58;
+}
+
+html.dark .dashboard-trend-chart .recharts-cartesian-axis-tick-value {
+  fill: #b0b3b8;
 }
 
 html.dark .app-loading-overlay {
