@@ -20,7 +20,10 @@ import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } 
 import {
   Area,
   AreaChart,
+  Cell,
   CartesianGrid,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -158,7 +161,7 @@ export default function AdminPage() {
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.55fr)]">
         <ChartPanel eyebrow="Training volume" title="Unique learners by month" icon={UsersRound} href={`/reports?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} note="Deduplicated across completed UAPL Theory attendance and practical flight activity." metric={analytics.totals.uniqueLearners} metricLabel="Learners this period" featured><LearnerMonthChart data={analytics.months} /></ChartPanel>
-        <ChartPanel eyebrow="Trainer activity" title="Flight hours by trainer" icon={UsersRound} href={`/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`}><TrainerBars analytics={analytics} range={range} /></ChartPanel>
+        <ChartPanel eyebrow="Trainer activity" title="Flight hours by trainer" icon={UsersRound} href={`/records?dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} note="Equivalent hours based on 8 hours for each distinct trainer date." metric={formatMinutes(analytics.trainerFlightHours.reduce((total, trainer) => total + trainer.minutes, 0))} metricLabel="Equivalent hours"><TrainerActivityDonut analytics={analytics} range={range} /></ChartPanel>
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
@@ -342,11 +345,55 @@ function Legend({ color, label }: { color: string; label: string }) {
   return <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />{label}</span>;
 }
 
-function TrainerBars({ analytics, range }: { analytics: DashboardAnalytics; range: DashboardDateRange }) {
-  const trainers = analytics.trainerFlightHours.slice(0, 7);
-  const max = Math.max(1, ...trainers.map((item) => item.minutes));
+const trainerDonutColors = ["#0866ff", "#00a4a6", "#7c3aed", "#059669", "#d97706", "#e11d48", "#4f46e5", "#0891b2"];
+
+type TrainerDonutDatum = DashboardAnalytics["trainerFlightHours"][number] & {
+  color: string;
+  days: number;
+};
+
+function TrainerDonutTooltip({ active, payload }: {
+  active?: boolean;
+  payload?: Array<{ payload?: TrainerDonutDatum }>;
+}) {
+  const trainer = payload?.[0]?.payload;
+  if (!active || !trainer) return null;
+  return <div className="dashboard-chart-tooltip dashboard-donut-tooltip">
+    <p className="dashboard-chart-tooltip-title">{trainer.name}</p>
+    <div className="dashboard-chart-tooltip-rows">
+      <div className="dashboard-chart-tooltip-row"><span className="dashboard-chart-tooltip-dot" style={{ backgroundColor: trainer.color }} /><span>Equivalent hours</span><strong>{formatMinutes(trainer.minutes)}</strong></div>
+      <div className="dashboard-chart-tooltip-row dashboard-chart-tooltip-row-secondary"><span className="dashboard-chart-tooltip-dot bg-[#8ba0b5]" /><span>Training days</span><strong>{trainer.days}</strong></div>
+      <div className="dashboard-chart-tooltip-row dashboard-chart-tooltip-row-secondary"><span className="dashboard-chart-tooltip-dot bg-[#c2ceda]" /><span>Flight logs</span><strong>{trainer.flights}</strong></div>
+    </div>
+  </div>;
+}
+
+function TrainerActivityDonut({ analytics, range }: { analytics: DashboardAnalytics; range: DashboardDateRange }) {
+  const reducedMotion = usePrefersReducedMotion();
+  const trainers: TrainerDonutDatum[] = analytics.trainerFlightHours.map((trainer, index) => ({
+    ...trainer,
+    color: trainerDonutColors[index % trainerDonutColors.length],
+    days: Math.round(trainer.minutes / (8 * 60))
+  }));
   if (!trainers.length) return <EmptyChart />;
-  return <div className="mt-5 space-y-4">{trainers.map((trainer) => <Link key={trainer.name} href={`/records?trainer=${encodeURIComponent(trainer.name)}&dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} className="group block rounded-lg p-1 transition hover:bg-[#f4f8fb]"><div className="mb-1.5 flex items-center justify-between gap-3 text-sm"><span className="truncate font-semibold text-[#24364d]">{trainer.name}</span><span className="shrink-0 font-bold text-[#075f8f]">{formatMinutes(trainer.minutes)}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#e8eef5]"><div className="h-full rounded-full bg-[#0866ff] transition-all group-hover:bg-[#0758dd]" style={{ width: `${Math.max(4, (trainer.minutes / max) * 100)}%` }} /></div><p className="mt-1 text-[11px] text-[#8190a2]">{trainer.flights} flights</p></Link>)}</div>;
+  const totalMinutes = trainers.reduce((total, trainer) => total + trainer.minutes, 0);
+  const totalDays = trainers.reduce((total, trainer) => total + trainer.days, 0);
+
+  return <div className="dashboard-donut-layout mt-5">
+    <div className="dashboard-donut-chart" aria-label={`${formatMinutes(totalMinutes)} equivalent trainer activity across ${totalDays} training days`}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <defs>{trainers.map((trainer, index) => <linearGradient key={trainer.name} id={`trainer-donut-${index}`} x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stopColor={trainer.color} stopOpacity={0.72} /><stop offset="58%" stopColor={trainer.color} stopOpacity={1} /><stop offset="100%" stopColor={trainer.color} stopOpacity={0.82} /></linearGradient>)}</defs>
+          <Pie data={trainers} dataKey="minutes" nameKey="name" cx="50%" cy="50%" innerRadius="58%" outerRadius="84%" paddingAngle={2.5} cornerRadius={5} stroke="#ffffff" strokeWidth={2} isAnimationActive={!reducedMotion} animationBegin={90} animationDuration={1150} animationEasing="ease-out">
+            {trainers.map((trainer, index) => <Cell key={trainer.name} fill={`url(#trainer-donut-${index})`} />)}
+          </Pie>
+          <Tooltip content={<TrainerDonutTooltip />} />
+        </PieChart>
+      </ResponsiveContainer>
+      <div className="dashboard-donut-center" aria-hidden="true"><strong>{formatMinutes(totalMinutes)}</strong><span>{totalDays} trainer-day{totalDays === 1 ? "" : "s"}</span></div>
+    </div>
+    <div className="dashboard-donut-legend">{trainers.map((trainer) => <Link key={trainer.name} href={`/records?trainer=${encodeURIComponent(trainer.name)}&dateFrom=${range.dateFrom}&dateTo=${range.dateTo}`} className="dashboard-donut-legend-item group"><span className="dashboard-donut-swatch" style={{ backgroundColor: trainer.color }} /><span className="min-w-0 flex-1"><strong>{trainer.name}</strong><small>{trainer.days} day{trainer.days === 1 ? "" : "s"} · {trainer.flights} log{trainer.flights === 1 ? "" : "s"}</small></span><b>{formatMinutes(trainer.minutes)}</b><ChevronRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" /></Link>)}</div>
+  </div>;
 }
 
 function EvaluationBars({ items, range, kind }: { items: DashboardAnalytics["trainerEvaluationScores"]; range: DashboardDateRange; kind: "trainer" | "section" }) {

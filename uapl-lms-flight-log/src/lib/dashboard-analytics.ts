@@ -207,7 +207,7 @@ export async function fetchDashboardAnalytics(
 
   const months = monthSeries(range);
   const monthMap = new Map(months.map((item) => [item.key, item]));
-  const trainers = new Map<string, TrainerFlightHours>();
+  const trainers = new Map<string, TrainerFlightHours & { dates: Set<string> }>();
   const monthlyLearners = new Map<string, MonthLearnerSets>(
     months.map((month) => [month.key, {
       practical: new Set<string>(),
@@ -244,8 +244,14 @@ export async function fetchDashboardAnalytics(
     const minutes = Math.max(0, number(data.durationMinutes));
     const trainer = text(data.instructorInCommand) || "Unassigned trainer";
     const trainerKey = trainer.toLowerCase();
-    const current = trainers.get(trainerKey) || { name: trainer, minutes: 0, flights: 0 };
-    current.minutes += minutes;
+    const current = trainers.get(trainerKey) || {
+      name: trainer,
+      minutes: 0,
+      flights: 0,
+      dates: new Set<string>()
+    };
+    current.dates.add(date);
+    current.minutes = current.dates.size * 8 * 60;
     current.flights += 1;
     trainers.set(trainerKey, current);
     const month = monthMap.get(monthKey(date));
@@ -562,7 +568,11 @@ export async function fetchDashboardAnalytics(
       recommendationRate: recommendationCount ? recommendationYes * 100 / recommendationCount : 0
     },
     months,
-    trainerFlightHours: Array.from(trainers.values()).sort(
+    trainerFlightHours: Array.from(trainers.values(), ({ name, minutes, flights }) => ({
+      name,
+      minutes,
+      flights
+    })).sort(
       (first, second) => second.minutes - first.minutes || first.name.localeCompare(second.name)
     ),
     trainerEvaluationScores: Array.from(trainerScores.values()).map((item) => ({
