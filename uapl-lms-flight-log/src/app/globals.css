@@ -843,6 +843,14 @@ html.reduce-motion *::after {
     transition: border-color 180ms ease;
   }
 
+  .dashboard-panel-featured .dashboard-panel-header {
+    padding-bottom: 18px;
+  }
+
+  .dashboard-panel-featured .dashboard-panel-header h2 {
+    font-size: 21px;
+  }
+
   .dashboard-panel-icon,
   .dashboard-panel-link {
     transition: color 180ms ease, background-color 180ms ease,
@@ -858,61 +866,41 @@ html.reduce-motion *::after {
     transform: translateX(2px);
   }
 
-  .dashboard-chart-summary {
+  .dashboard-chart-period-card {
     display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 16px;
-    border: 1px solid #dce6f0;
+    min-width: 116px;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border: 1px solid #b9def5;
     border-radius: 8px;
-    background: #f8fbfe;
-    padding: 12px 14px;
-    box-shadow: 0 2px 8px rgba(17, 45, 73, 0.045);
-    transition: border-color 180ms ease, box-shadow 180ms ease,
-      transform 180ms ease;
-  }
-
-  .dashboard-chart-summary:hover {
-    border-color: #c7d8e8;
-    box-shadow: 0 6px 16px rgba(17, 45, 73, 0.075);
-  }
-
-  .dashboard-chart-summary-label {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: #718096;
-  }
-
-  .dashboard-chart-summary-month {
-    margin-top: 3px;
-    font-size: 14px;
-    font-weight: 800;
-    color: #16263c;
-  }
-
-  .dashboard-chart-summary-value {
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.1;
+    background: #e8f6ff;
+    padding: 10px 13px;
     color: #075f8f;
+    box-shadow: 0 3px 10px rgba(7, 95, 143, 0.08);
+    transition: border-color 180ms ease, background-color 180ms ease,
+      box-shadow 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .dashboard-chart-record-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2px;
-    margin-top: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #0866ff;
-    transition: color 160ms ease, transform 180ms ease;
+  .dashboard-chart-period-card strong {
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1;
   }
 
-  .dashboard-chart-record-link:hover {
-    color: #0758dd;
-    transform: translateX(2px);
+  .dashboard-chart-period-card span {
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .dashboard-chart-period-card:hover {
+    border-color: #8bc9ec;
+    background: #dff2ff;
+    box-shadow: 0 8px 18px rgba(7, 95, 143, 0.14);
+    transform: translateY(-2px);
   }
 
   .dashboard-trend-chart {
@@ -973,16 +961,15 @@ html.reduce-motion *::after {
     color: #16263c;
   }
 
+  .dashboard-chart-tooltip-row-secondary {
+    opacity: 0.86;
+  }
+
   .dashboard-chart-tooltip-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
-  }
-
-  .dashboard-hover-metric:hover {
-    background: #edf5fc;
-    transform: translateY(-1px);
   }
 
   .dashboard-approval-panel {
@@ -1082,6 +1069,16 @@ html.reduce-motion *::after {
 
   .dashboard-stat-detail {
     min-height: 0;
+  }
+
+  .dashboard-panel-header {
+    flex-wrap: wrap;
+  }
+
+  .dashboard-chart-period-card {
+    min-width: 104px;
+    margin-left: auto;
+    padding: 9px 11px;
   }
 }
 
@@ -1202,19 +1199,18 @@ html.dark .dashboard-preset-button.is-active {
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
 }
 
-html.dark .dashboard-chart-summary {
-  border-color: #3e4a58;
-  background: #2b2d2f;
+html.dark .dashboard-chart-period-card {
+  border-color: #345b78;
+  background: #263746;
+  color: #85c7f2;
   box-shadow: none;
 }
 
-html.dark .dashboard-chart-summary-month,
 html.dark .dashboard-chart-tooltip-title,
 html.dark .dashboard-chart-tooltip-row strong {
   color: #f0f2f5;
 }
 
-html.dark .dashboard-chart-summary-label,
 html.dark .dashboard-chart-tooltip-row {
   color: #b0b3b8;
 }
@@ -1227,10 +1223,6 @@ html.dark .dashboard-chart-tooltip {
 
 html.dark .dashboard-chart-tooltip-title {
   border-color: #3e4042;
-}
-
-html.dark .dashboard-hover-metric:hover {
-  background: #3a3b3c;
 }
 
 html.dark .dashboard-trend-chart .recharts-cartesian-grid line {
